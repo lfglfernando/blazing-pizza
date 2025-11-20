@@ -1,46 +1,32 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace BlazingPizza
+namespace BlazingPizza.Model
 {
     public class OrderWithStatus
     {
-        public readonly static TimeSpan PreparationDuration = TimeSpan.FromSeconds(10);
-        public readonly static TimeSpan DeliveryDuration = TimeSpan.FromMinutes(1); // Unrealistic, but more interesting to watch
+        public int OrderId { get; set; }
+        public string StatusText { get; set; } = "";
+        public bool IsDelivered { get; set; }
+        public DateTime CreatedTime { get; set; }
+        public decimal TotalPrice { get; set; }
 
-        public Order Order { get; set; }
+        public List<Pizza> Pizzas { get; set; } = new List<Pizza>();
 
-        public string StatusText { get; set; }
-
-        public bool IsDelivered => StatusText == "Delivered";
+        public Order Order { get; set; } = default!;
 
         public static OrderWithStatus FromOrder(Order order)
         {
-            // To simulate a real backend process, we fake status updates based on the amount
-            // of time since the order was placed
-            string statusText;
-            var dispatchTime = order.CreatedTime.Add(PreparationDuration);
-
-            if (DateTime.Now < dispatchTime)
-            {
-                statusText = "Preparing";
-            }
-            else if (DateTime.Now < dispatchTime + DeliveryDuration)
-            {
-                statusText = "Out for delivery";
-            }
-            else
-            {
-                statusText = "Delivered";
-            }
-
             return new OrderWithStatus
             {
-                Order = order,
-                StatusText = statusText
+                OrderId = order.OrderId,
+                CreatedTime = order.CreatedTime,
+                TotalPrice = order.GetTotalPrice(),
+                StatusText = "Preparando",
+                IsDelivered = false,
+                Pizzas = order.Pizzas,
+                Order = order
             };
         }
-
-
     }
 }

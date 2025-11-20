@@ -1,11 +1,9 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Serialization;
 
-namespace BlazingPizza
+namespace BlazingPizza.Model
 {
-    /// <summary>
-    /// Represents a customized pizza as part of an order
-    /// </summary>
     public class Pizza
     {
         public const int DefaultSize = 12;
@@ -16,27 +14,20 @@ namespace BlazingPizza
 
         public int OrderId { get; set; }
 
-        public PizzaSpecial Special { get; set; }
+        [JsonIgnore]
+        public Order? Order { get; set; }
 
-        public int SpecialId { get; set; }
+        public int PizzaSpecialId { get; set; }
+        public PizzaSpecial Special { get; set; } = default!;
 
-        public int Size { get; set; }
+        public int Size { get; set; } = DefaultSize;
 
-        public List<PizzaTopping> Toppings { get; set; }
+        public List<PizzaTopping> Toppings { get; set; } = new();
 
-        public decimal GetBasePrice()
-        {
-            return ((decimal)Size / (decimal)DefaultSize) * Special.BasePrice;
-        }
+        public decimal GetTotalPrice() =>
+            ((decimal)Size / DefaultSize) * Special.BasePrice
+            + Toppings.Sum(t => t.Topping.Price);
 
-        public decimal GetTotalPrice()
-        {
-            return GetBasePrice();
-        }
-
-        public string GetFormattedTotalPrice()
-        {
-            return GetTotalPrice().ToString("0.00");
-        }
+        public string GetFormattedTotalPrice() => GetTotalPrice().ToString("0.00");
     }
 }

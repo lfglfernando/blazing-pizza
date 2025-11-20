@@ -1,0 +1,37 @@
+@using BlazingPizza.Model
+
+<div class="order-summary">
+    <h2>My order</h2>
+
+    @if (Order.Pizzas.Count == 0)
+    {
+        <p>Choose a pizza to get started</p>
+    }
+    else
+    {
+        <ul class="order-items">
+            @foreach (var pizza in Order.Pizzas)
+            {
+                <li>
+                    <span>@pizza.Special?.Name (@pizza.Size cm)</span>
+                    <span class="price">@pizza.GetFormattedTotalPrice()</span>
+
+                    <button type="button"
+                            class="btn btn-link text-danger"
+                            @onclick="@(() => OnRemovePizza.InvokeAsync(pizza))">
+                        x
+                    </button>
+                </li>
+            }
+        </ul>
+
+        <div class="order-total">
+            Total: <span class="price">@Order.GetFormattedTotalPrice()</span>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public Order Order { get; set; } = default!;
+    [Parameter] public EventCallback<Pizza> OnRemovePizza { get; set; }
+}

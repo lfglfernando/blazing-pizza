@@ -1,0 +1,117 @@
+@page "/checkout"
+@using BlazingPizza
+@using BlazingPizza.Model
+@using BlazingPizza.Services
+@inject OrderState OrderState
+@inject HttpClient HttpClient
+@inject NavigationManager NavigationManager
+@using System.Net.Http.Json
+
+<div class="main checkout-main">
+    @if (Order.Pizzas.Count == 0)
+    {
+        <div class="empty-cart">
+            <p>No pizzas yet. Choose one from the left.</p>
+            <a class="btn btn-primary" href="">Back to menu</a>
+        </div>
+    }
+    else
+    {
+        <EditForm Model="Order" OnValidSubmit="PlaceOrder">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+
+            <div class="checkout-grid">
+                <div class="checkout-address card">
+                    <h3>Delivery address</h3>
+
+                    <div class="form-group">
+                        <label>Name</label>
+                        <InputText class="form-control" @bind-Value="Order.DeliveryAddress.Name" />
+                        <ValidationMessage For="@(() => Order.DeliveryAddress.Name)" />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Address line 1</label>
+                        <InputText class="form-control" @bind-Value="Order.DeliveryAddress.Line1" />
+                        <ValidationMessage For="@(() => Order.DeliveryAddress.Line1)" />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Address line 2 (optional)</label>
+                        <InputText class="form-control" @bind-Value="Order.DeliveryAddress.Line2" />
+                    </div>
+
+                    <div class="form-group">
+                        <label>City</label>
+                        <InputText class="form-control" @bind-Value="Order.DeliveryAddress.City" />
+                        <ValidationMessage For="@(() => Order.DeliveryAddress.City)" />
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Region</label>
+                            <InputText class="form-control" @bind-Value="Order.DeliveryAddress.Region" />
+                            <ValidationMessage For="@(() => Order.DeliveryAddress.Region)" />
+                        </div>
+                        <div class="form-group">
+                            <label>Postal code</label>
+                            <InputText class="form-control" @bind-Value="Order.DeliveryAddress.PostalCode" />
+                            <ValidationMessage For="@(() => Order.DeliveryAddress.PostalCode)" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="checkout-summary card">
+                    <h3>Review order</h3>
+
+                    @foreach (var pizza in Order.Pizzas)
+                    {
+                        <p>
+                            <strong>
+                                @(pizza.Size)"
+                                @pizza.Special.Name
+                                (£@pizza.GetFormattedTotalPrice())
+                            </strong>
+                        </p>
+                    }
+
+                    <p class="checkout-total">
+                        <strong>Total price: £@Order.GetFormattedTotalPrice()</strong>
+                    </p>
+
+                    <button class="btn btn-warning checkout-button"
+                            type="submit"
+                            disabled="@isSubmitting">
+                        @(isSubmitting ? "Placing order..." : "Place order")
+                    </button>
+                </div>
+            </div>
+        </EditForm>
+    }
+</div>
+
+@code {
+    Order Order => OrderState.Order;
+    bool isSubmitting;
+
+    protected override void OnInitialized()
+    {
+        if (Order.Pizzas.Count == 0)
+        {
+            NavigationManager.NavigateTo("/");
+        }
+    }
+
+    async Task PlaceOrder()
+    {
+        isSubmitting = true;
+
+        var response = await HttpClient.PostAsJsonAsync(
+            $"{NavigationManager.BaseUri}orders", OrderState.Order);
+
+        var newOrderId = await response.Content.ReadFromJsonAsync<int>();
+        OrderState.ResetOrder();
+        NavigationManager.NavigateTo($"myorders/{newOrderId}");
+    }
+}
